@@ -1,0 +1,43 @@
+name: Build HAILAH BOUTIQUE APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "HAILAH_BOUTIQUE_V2_7_2_SUPERADMIN_ANDROID.zip"
+      - ".github/workflows/build-android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Extract application archive
+        run: unzip -q HAILAH_BOUTIQUE_V2_7_2_SUPERADMIN_ANDROID.zip -d source
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "8.9"
+      - name: Install Android platform and build tools
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Build debug APK
+        run: gradle -p source/hailah_lang/android --no-daemon assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: HAILAH-BOUTIQUE-APK-debug
+          path: source/hailah_lang/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
